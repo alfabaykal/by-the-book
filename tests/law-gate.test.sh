@@ -141,7 +141,25 @@ g -C "$repo" add -A && g -C "$repo" commit -q -m "rule"
 expect_warning "git -c <key> -C <dir> commit checks that repository" \
   "$(run_hook "$work" "git -c user.name=t -C $repo commit -m rule")" "CLAUDE.md"
 
-# 13. Outside a repository: silent.
+# 13. A commit that only removes lines from a rule file: silent.
+repo=$(new_repo rule-trimmed)
+printf 'Never sleep in tests.\nAn old rule.\n' > "$repo/CLAUDE.md"
+g -C "$repo" add -A && g -C "$repo" commit -q -m "rules"
+echo "Never sleep in tests." > "$repo/CLAUDE.md"
+g -C "$repo" commit -q -am "drop a rule"
+expect_silence "a commit that only removes rule lines stays silent" \
+  "$(run_hook "$repo" 'git commit -am "drop a rule"')"
+
+# 14. A commit that deletes a rule file: silent.
+repo=$(new_repo rule-deleted)
+mkdir -p "$repo/.claude/rules"
+echo "Never sleep in tests." > "$repo/.claude/rules/tests.md"
+g -C "$repo" add -A && g -C "$repo" commit -q -m "rules"
+g -C "$repo" rm -q "$repo/.claude/rules/tests.md" && g -C "$repo" commit -q -m "drop rules"
+expect_silence "a commit that deletes a rule file stays silent" \
+  "$(run_hook "$repo" 'git commit -m "drop rules"')"
+
+# 15. Outside a repository: silent.
 mkdir -p "$work/plain"
 expect_silence "outside a repository stays silent" \
   "$(run_hook "$work/plain" 'git commit -m x')"

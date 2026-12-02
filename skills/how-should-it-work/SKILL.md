@@ -93,6 +93,9 @@ a dependency that fails, load. A test is a mechanism too: write it with
 For each mechanism: the decision, the source (URL with version or date), the
 pitfalls covered, what stayed unverified, and any question you sent up.
 
+A mechanism that changes behavior on an unverified source goes first in the
+report, in a list of its own.
+
 ## 6. A rule comes with its check
 
 When the work produces a rule for the project ("never X", "always Y"), the

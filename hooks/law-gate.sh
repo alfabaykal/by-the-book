@@ -52,20 +52,23 @@ git rev-parse --git-dir >/dev/null 2>&1 || exit 0
 # HEAD is not the commit this command made.
 case $(git log -g -1 --format=%gs HEAD 2>/dev/null) in commit*) ;; *) exit 0 ;; esac
 
-files=$(git diff-tree --no-commit-id --name-only -r --root HEAD 2>/dev/null)
+# Added and removed lines per file. A rule file the commit only trims or
+# deletes brings no new rule to check.
+files=$(git diff-tree --no-commit-id --numstat -r --root HEAD 2>/dev/null)
 [ -n "$files" ] || exit 0
 
+tab=$(printf '\t')
 laws=""
 gate=0
-while IFS= read -r f; do
+while IFS=$tab read -r added _ f; do
   [ -n "$f" ] || continue
   lower=$(printf '%s' "$f" | tr '[:upper:]' '[:lower:]')
   base=${lower##*/}
   case $base in
-    claude.md | agents.md) laws="$laws, $f"; continue ;;
+    claude.md | agents.md) [ "$added" = 0 ] || laws="$laws, $f"; continue ;;
   esac
   case /$lower in
-    */.claude/rules/*) laws="$laws, $f"; continue ;;
+    */.claude/rules/*) [ "$added" = 0 ] || laws="$laws, $f"; continue ;;
     */.github/workflows/* | */.gitlab-ci.yml | */.circleci/* | */jenkinsfile | \
     */azure-pipelines.yml | */bitbucket-pipelines.yml | \
     */.githooks/* | */.husky/* | */.pre-commit-config.yaml | */lefthook.yml | */.lefthook.yml | \

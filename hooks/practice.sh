@@ -94,19 +94,22 @@ case $mode in
 
   stop)
     [ "$(field .stop_hook_active)" = "true" ] && exit 0
+    who="you changed code since the last practice check"
     if [ "$(field .hook_event_name)" = "SubagentStop" ]; then
       # Keep the mark: a subagent that has already handed in its report may
       # end despite the block, and then the session's own stop catches it.
       [ -e "$state/changed-$agent" ] || exit 0
     else
       # The session answers for every change made in it, a subagent's
-      # included.
+      # included. It is told whose change it is.
       set -- "$state"/changed-*
       [ -e "$1" ] || exit 0
+      [ -e "$state/changed-main" ] ||
+        who="a subagent changed code and no practice check followed"
       rm -f "$state"/changed-*
     fi
-    jq -n '{decision: "block", reason:
-      "by-the-book: you changed code since the last practice check. Before you finish, load by-the-book:is-it-by-the-book and run it on your diff. If the diff decides nothing, it says so in one line."}'
+    jq -n --arg who "$who" '{decision: "block", reason:
+      "by-the-book: \($who). Before you finish, load by-the-book:is-it-by-the-book and run it on the diff. If the diff decides nothing, it says so in one line."}'
     ;;
 
   end)

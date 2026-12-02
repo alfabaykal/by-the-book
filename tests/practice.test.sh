@@ -53,7 +53,7 @@ expect "a subagent gets its own reminder" \
 # Practice check before finishing
 event post-edit s4 "" "$(edit /repo/App.swift)" >/dev/null
 expect "changed code, no check: the stop is blocked" \
-  "$(event stop s4 "" "$(stop Stop)")" "$blocks"
+  "$(event stop s4 "" "$(stop Stop)")" "$blocks and (.reason | contains(\"you changed code\"))"
 expect_silence "blocked once, then free to stop" \
   "$(event stop s4 "" "$(stop Stop)")"
 
@@ -84,8 +84,8 @@ expect "the subagent that changed code is blocked" \
 
 event post-edit s12 agentA "$(edit /repo/App.swift)" >/dev/null
 event stop s12 agentA "$(stop SubagentStop)" >/dev/null
-expect "a subagent's unchecked change blocks the session's stop" \
-  "$(event stop s12 "" "$(stop Stop)")" "$blocks"
+expect "a subagent's unchecked change blocks the session's stop, naming the subagent" \
+  "$(event stop s12 "" "$(stop Stop)")" "$blocks and (.reason | contains(\"a subagent changed code\"))"
 expect_silence "and only once" \
   "$(event stop s12 "" "$(stop Stop)")"
 

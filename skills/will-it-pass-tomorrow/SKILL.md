@@ -40,6 +40,10 @@ dependency on purpose (an integration test) waits for its state: the server
 answered, the file appeared. A timeout stops a hung test. It is not a way to
 wait for the result.
 
+A timeout that guards against a hang is proved once: a test that hangs on
+purpose must fail within it. Not every framework timeout interrupts every
+wait.
+
 A timer inside the product is time too. A client timeout, a retry backoff, a
 TTL, a scheduler, a deadline: when the test waits for one of them to fire on
 the real clock, the test waits on time, even though it waits "for an event".
